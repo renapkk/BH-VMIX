@@ -1,0 +1,200 @@
+<!doctype html>
+<!-- 接続図の印刷用（A4 横・1枚）。scripts/make_connection_pdf.py が {{...}} を埋めて PDF にする -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>リモート収録のつなぎ方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Michroma&display=block" rel="stylesheet">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --ink: #1D2433;        /* 文字（墨紺） */
+    --sub: #5A6170;        /* 補足の文字 */
+    --line: #C9C4BA;       /* 罫線 */
+    --accent: #A01E23;     /* アプリのアクセントカラー */
+    --tint: #F7EDED;       /* アクセントの薄い面 */
+    --panel: #F6F4F0;      /* 図の背景 */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 297mm; height: 210mm; }
+  body {
+    font-family: "BIZ UDPGothic", sans-serif;
+    color: var(--ink);
+    font-size: 10pt;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* 用紙 A4 横、余白は上下左右 20mm */
+  .sheet {
+    width: 297mm; height: 210mm;
+    padding: 20mm;
+    display: grid;
+    grid-template-rows: 16mm 1fr 6mm;
+    row-gap: 6mm;
+  }
+
+  /* ---- 見出し ---- */
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 0.3mm solid var(--ink);
+    padding-bottom: 3mm;
+  }
+  .title { display: flex; align-items: baseline; gap: 6mm; }
+  .logo {
+    font-family: "Michroma", sans-serif;
+    font-size: 15.6pt; letter-spacing: 0.08em; line-height: 1;
+  }
+  .logo { font-size: 10pt; color: var(--accent); }
+  h1 { font-size: 15.6pt; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
+  .meta { font-size: 8pt; color: var(--sub); line-height: 1; }
+
+  /* ---- 本体：左に図、右に説明 ---- */
+  main {
+    display: grid;
+    grid-template-columns: 124mm 1fr;
+    column-gap: 10mm;
+    min-height: 0;
+  }
+  .figure {
+    background: var(--panel);
+    border-radius: 4mm;
+    padding: 4mm;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .figure .diagram { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .figure svg { width: 100% !important; height: 100% !important; max-width: none !important; }
+  .figure svg, .figure svg * { font-family: "BIZ UDPGothic", sans-serif !important; }
+  .legend { display: flex; gap: 6mm; font-size: 8pt; color: var(--sub); padding-top: 2mm; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 8mm; vertical-align: middle; margin-right: 2mm;
+    border-top: 0.4mm solid var(--ink);
+  }
+  .legend .dot::before { border-top-style: dashed; border-top-color: var(--sub); }
+
+  .notes { display: flex; flex-direction: column; gap: 4mm; min-height: 0; }
+  h2 {
+    font-size: 12.5pt; font-weight: 700; letter-spacing: 0.04em; line-height: 1.3;
+    margin-bottom: 2mm;
+  }
+
+  /* 通話アプリの設定（いちばん大事なところ） */
+  .callbox {
+    border: 0.5mm solid var(--accent);
+    background: var(--tint);
+    border-radius: 4mm;
+    padding: 4mm 6mm;
+  }
+  .callbox h2 { margin-bottom: 2mm; }
+  .callbox dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
+  .callbox dt { font-size: 8pt; color: var(--sub); line-height: 1.4; }
+  .callbox dd { font-size: 15.6pt; font-weight: 700; color: var(--accent); line-height: 1.3; }
+
+  /* それぞれの役割（名前と役割の2列） */
+  dl.roles { display: grid; grid-template-columns: 36mm 1fr; }
+  dl.roles dt, dl.roles dd { padding: 1mm 0; border-bottom: 0.2mm solid var(--line); }
+  dl.roles dt { font-weight: 700; }
+  dl.roles dd .d { color: var(--sub); }
+
+  /* 下の2列（SSL 360・やってはいけない設定） */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
+  .pair ul { list-style: none; display: grid; row-gap: 1mm; }
+  .pair li { padding-left: 4mm; text-indent: -4mm; }
+  .pair li::before { content: "・"; display: inline-block; width: 4mm; text-indent: 0; }
+  .ng li::before { content: "×"; color: var(--accent); font-weight: 700; }
+  .em { font-weight: 700; }
+
+  footer { display: flex; justify-content: space-between; font-size: 8pt; color: var(--sub); align-items: flex-end; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="title">
+      <span class="logo">REMOTE RECORDING</span>
+      <h1>リモート収録のつなぎ方</h1>
+    </div>
+    <div class="meta">BH VMIX {{VERSION}}　{{DATE}}</div>
+  </header>
+
+  <main>
+    <section class="figure">
+      <div class="diagram"><pre class="mermaid">{{DIAGRAM}}</pre></div>
+      <div class="legend"><span>音が流れる経路</span><span class="dot">SSL 360 で CUT して止めておく経路</span></div>
+    </section>
+
+    <section class="notes">
+      <div class="callbox">
+        <h2>Zoom・Discord 等の設定</h2>
+        <dl>
+          <div><dt>マイク（IN）</dt><dd>BlackHole 2ch</dd></div>
+          <div><dt>スピーカー（OUT）</dt><dd>SSL 12</dd></div>
+        </dl>
+      </div>
+
+      <div>
+        <h2>それぞれの役割</h2>
+        <dl class="roles">
+          <dt>SSL 12</dt><dd>4ch を受ける・クライアントの声をスピーカーで聞く</dd>
+          <dt>BH VMIX</dt><dd>In 1〜4 を 2ch にまとめて送る<br><span class="d">Mac 起動時に自動で立ち上がる。基本さわらない</span></dd>
+          <dt>BlackHole 2ch</dt><dd>仮想のケーブル。BH VMIX の音を Zoom 等へ</dd>
+          <dt>Zoom・Discord 等</dt><dd>クライアントとつなぐ</dd>
+          <dt>SSL 360</dt><dd>SSL 12 の設定ソフト</dd>
+        </dl>
+      </div>
+
+      <div class="pair">
+        <div>
+          <h2>CUT は SSL 360 で</h2>
+          <ul>
+            <li><span class="em">In 1〜4 を ch ごとに CUT</span><br>→ ダイレクトモニター OFF</li>
+            <li><span class="em">本体の CUT ボタンは押さない</span><br>→ クライアントの声まで消える</li>
+            <li>崩れたらプリセットを読み込む<br>（書類 / 261127_def_SSL12）</li>
+          </ul>
+        </div>
+        <div class="ng">
+          <h2>やってはいけない設定</h2>
+          <ul>
+            <li>マイクに SSL12+BH<br>→ In 1 しか届かない</li>
+            <li>スピーカーに BlackHole 2ch<br>→ クライアントの声がループする</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>音が届かない → BH VMIX の画面左上が緑の「● 接続中」か確認　／　クライアントの声が聞こえない → 本体の CUT・ALT を確認</span>
+    <span>github.com/renapkk/BH-VMIX</span>
+  </footer>
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+  // 文字の幅を正しく測れるよう、フォントの読み込みを待ってから図を描く
+  await document.fonts.load('10pt "BIZ UDPGothic"');
+  await document.fonts.load('700 10pt "BIZ UDPGothic"');
+  await document.fonts.ready;
+  // 色・書体・間隔は図の先頭の %%{init}%% で指定している（make_connection_pdf.py が付ける）
+  // 書体は文字の幅の計算にも使うので、ここで指定する（図の中の init では指定できない）
+  const font = '"BIZ UDPGothic", sans-serif';
+  mermaid.initialize({ startOnLoad: false, fontFamily: font, themeVariables: { fontFamily: font } });
+  const box = document.querySelector(".diagram");
+  const { svg } = await mermaid.render("connection", box.querySelector("pre").textContent);
+  box.innerHTML = svg;
+  // 枠（SSL 12・Mac）の見出しを左下に寄せる（上の中央は矢印が通って重なるため）
+  for (const cluster of box.querySelectorAll("g.cluster")) {
+    const rect = cluster.querySelector("rect");
+    const label = cluster.querySelector(".cluster-label");
+    if (rect && label) {
+      const bottom = rect.y.baseVal.value + rect.height.baseVal.value;
+      const height = label.getBBox().height;
+      label.setAttribute("transform", `translate(${rect.x.baseVal.value + 10}, ${bottom - height - 6})`);
+    }
+  }
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>
