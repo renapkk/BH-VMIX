@@ -15,6 +15,7 @@
     --accent: #A01E23;     /* アプリのアクセントカラー */
     --tint: #F7EDED;       /* アクセントの薄い面 */
     --panel: #F6F4F0;      /* 図の背景 */
+    --blue: #2F5D8A;       /* 聞く音の線（レトロブルー） */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 297mm; height: 210mm; }
@@ -70,11 +71,13 @@
   .legend { display: flex; gap: 6mm; font-size: 8pt; color: var(--sub); padding-top: 2mm; }
   .legend span::before {
     content: ""; display: inline-block; width: 8mm; vertical-align: middle; margin-right: 2mm;
-    border-top: 0.4mm solid var(--ink);
+    border-top: 0.8mm solid var(--ink);
   }
-  .legend .dot::before { border-top-style: dashed; border-top-color: var(--sub); }
+  .legend .send::before { border-top-color: var(--accent); }
+  .legend .listen::before { border-top-color: var(--blue); }
+  .legend .dot::before { width: 6mm; height: 3mm; border: 0.3mm dashed var(--sub); border-radius: 0.5mm; }
 
-  .notes { display: flex; flex-direction: column; gap: 4mm; min-height: 0; }
+  .notes { display: flex; flex-direction: column; gap: 3mm; min-height: 0; }
   h2 {
     font-size: 12.5pt; font-weight: 700; letter-spacing: 0.04em; line-height: 1.3;
     margin-bottom: 2mm;
@@ -105,6 +108,12 @@
   .pair li::before { content: "・"; display: inline-block; width: 4mm; text-indent: 0; }
   .ng li::before { content: "×"; color: var(--accent); font-weight: 700; }
   .em { font-weight: 700; }
+  .presets { border-top: 0.2mm solid var(--line); padding-top: 2mm; }
+  .presets h3 { font-size: 8pt; font-weight: 400; color: var(--sub); line-height: 1.4; }
+  .presets dl { display: grid; grid-template-columns: auto 1fr auto 1fr; column-gap: 3mm; }
+  .presets dt { color: var(--sub); }
+  .presets dd { font-weight: 700; }
+  .aside { font-size: 8pt; color: var(--sub); margin: -1mm 0 1.5mm; }
 
   footer { display: flex; justify-content: space-between; font-size: 8pt; color: var(--sub); align-items: flex-end; }
 </style>
@@ -122,7 +131,7 @@
   <main>
     <section class="figure">
       <div class="diagram"><pre class="mermaid">{{DIAGRAM}}</pre></div>
-      <div class="legend"><span>音が流れる経路</span><span class="dot">SSL 360 で CUT して止めておく経路</span></div>
+      <div class="legend"><span class="send">送る音</span><span class="listen">聞く音（リモートクライアントの声）</span></div>
     </section>
 
     <section class="notes">
@@ -137,10 +146,10 @@
       <div>
         <h2>それぞれの役割</h2>
         <dl class="roles">
-          <dt>SSL 12</dt><dd>4ch を受ける・クライアントの声をスピーカーで聞く</dd>
+          <dt>SSL 12</dt><dd>4ch を受ける・リモートクライアントの声を聞く</dd>
           <dt>BH VMIX</dt><dd>In 1〜4 を 2ch にまとめて送る<br><span class="d">Mac 起動時に自動で立ち上がる。基本さわらない</span></dd>
           <dt>BlackHole 2ch</dt><dd>仮想のケーブル。BH VMIX の音を Zoom 等へ</dd>
-          <dt>Zoom・Discord 等</dt><dd>クライアントとつなぐ</dd>
+          <dt>Zoom・Discord 等</dt><dd>リモートクライアントとつなぐ</dd>
           <dt>SSL 360</dt><dd>SSL 12 の設定ソフト</dd>
         </dl>
       </div>
@@ -148,25 +157,33 @@
       <div class="pair">
         <div>
           <h2>CUT は SSL 360 で</h2>
+          <p class="aside">CUT ＝ MUTE（音を消す）のこと</p>
           <ul>
             <li><span class="em">In 1〜4 を ch ごとに CUT</span><br>→ ダイレクトモニター OFF</li>
-            <li><span class="em">本体の CUT ボタンは押さない</span><br>→ クライアントの声まで消える</li>
-            <li>崩れたらプリセットを読み込む<br>（書類 / 261127_def_SSL12）</li>
+            <li><span class="em">本体の CUT ボタンは押さない</span><br>→ スピーカーの音が全部消える</li>
           </ul>
         </div>
         <div class="ng">
           <h2>やってはいけない設定</h2>
           <ul>
             <li>マイクに SSL12+BH<br>→ In 1 しか届かない</li>
-            <li>スピーカーに BlackHole 2ch<br>→ クライアントの声がループする</li>
+            <li>スピーカーに BlackHole 2ch<br>→ 声がループする</li>
           </ul>
         </div>
+      </div>
+
+      <div class="presets">
+        <h3>設定が崩れたら（書類フォルダのプリセット）</h3>
+        <dl>
+          <dt>SSL 360</dt><dd>261127_def_SSL12</dd>
+          <dt>BH VMIX</dt><dd>261127_def_BHVMIX</dd>
+        </dl>
       </div>
     </section>
   </main>
 
   <footer>
-    <span>音が届かない → BH VMIX の画面左上が緑の「● 接続中」か確認　／　クライアントの声が聞こえない → 本体の CUT・ALT を確認</span>
+    <span>送れない → BH VMIX が緑の「● 接続中」か確認　／　聞こえない → 本体の CUT・ALT を確認</span>
     <span>github.com/renapkk/BH-VMIX</span>
   </footer>
 </div>
@@ -184,15 +201,18 @@
   const box = document.querySelector(".diagram");
   const { svg } = await mermaid.render("connection", box.querySelector("pre").textContent);
   box.innerHTML = svg;
-  // 枠（SSL 12・Mac）の見出しを左下に寄せる（上の中央は矢印が通って重なるため）
+  // 枠の見出しを、矢印が通らない角に置く（SSL 12 は右上、Mac は左下。上の中央は矢印と重なるため）
   for (const cluster of box.querySelectorAll("g.cluster")) {
     const rect = cluster.querySelector("rect");
     const label = cluster.querySelector(".cluster-label");
-    if (rect && label) {
-      const bottom = rect.y.baseVal.value + rect.height.baseVal.value;
-      const height = label.getBBox().height;
-      label.setAttribute("transform", `translate(${rect.x.baseVal.value + 10}, ${bottom - height - 6})`);
-    }
+    if (!rect || !label) continue;
+    const x = rect.x.baseVal.value, y = rect.y.baseVal.value;
+    const w = rect.width.baseVal.value, h = rect.height.baseVal.value;
+    const size = label.getBBox();
+    const topRight = label.textContent.includes("SSL");
+    label.setAttribute("transform", topRight
+      ? `translate(${x + w - size.width - 10}, ${y + 6})`
+      : `translate(${x + 10}, ${y + h - size.height - 6})`);
   }
   document.body.dataset.ready = "1";
 </script>
